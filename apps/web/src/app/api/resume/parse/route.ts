@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { emptyStudentProfile, type ResumeProfile } from "@/lib/student-profile";
+import { parseResumeWithDeepSeek } from "@/lib/deepseek";
 
 type ParseResumeRequest = {
   resume_text?: string;
@@ -41,6 +42,29 @@ export async function POST(request: Request) {
     );
   }
 
+  if (process.env.DEEPSEEK_API_KEY) {
+    try {
+      const profile = await parseResumeWithDeepSeek(resumeText);
+
+      return NextResponse.json({
+        profile,
+        meta: {
+          parser: "deepseek",
+          confidence: "model_generated",
+          note: "Resume text was mapped into the student profile schema by DeepSeek.",
+        },
+      });
+    } catch (error) {
+      return NextResponse.json(
+        {
+          error: "deepseek_parse_failed",
+          detail: error instanceof Error ? error.message : "Unknown error",
+        },
+        { status: 502 },
+      );
+    }
+  }
+
   const profile: ResumeProfile = {
     ...emptyStudentProfile.resume,
     basic_info: {
@@ -56,8 +80,7 @@ export async function POST(request: Request) {
     meta: {
       parser: "local-placeholder",
       confidence: "low",
-      note: "This endpoint only extracts obvious contact fields. OCR/LLM parsing will replace it later.",
+      note: "DEEPSEEK_API_KEY is not configured, so only obvious contact fields were extracted locally.",
     },
   });
 }
-

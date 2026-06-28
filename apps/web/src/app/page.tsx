@@ -1,5 +1,5 @@
-import { StudentProfileWorkspace } from "@/components/student-profile-workspace";
+import { OverviewDashboard } from "@/components/overview-dashboard";
 
 export default function Home() {
-  return <StudentProfileWorkspace />;
+  return <OverviewDashboard />;
 }

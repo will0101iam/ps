@@ -1,0 +1,88 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+}
+
+enum ApplicationLevel {
+  undergraduate
+  master
+}
+
+enum ApplicationTrack {
+  us_undergrad
+  uk_undergrad
+  us_master
+  commonwealth_master
+}
+
+enum SourceFileKind {
+  resume
+  brainstorm
+  transcript
+  writing_sample
+  other
+}
+
+enum SourceFileStatus {
+  uploaded
+  text_extracted
+  parsed
+  unsupported
+  failed
+}
+
+enum ProfileVersionSource {
+  manual_edit
+  ai_extracted
+  imported
+}
+
+model Student {
+  id                   String                  @id @default(cuid())
+  name                 String
+  applicationLevel     ApplicationLevel?
+  applicationTrack     ApplicationTrack?
+  currentSchool        String?
+  currentMajor         String?
+  targetEntryYear      String?
+  createdAt            DateTime                @default(now())
+  updatedAt            DateTime                @updatedAt
+  profileVersions      StudentProfileVersion[]
+  sourceFiles          StudentSourceFile[]
+
+  @@index([updatedAt])
+}
+
+model StudentProfileVersion {
+  id           String               @id @default(cuid())
+  studentId    String
+  version      Int
+  source       ProfileVersionSource @default(manual_edit)
+  profileJson  Json
+  createdAt    DateTime             @default(now())
+  student      Student              @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@unique([studentId, version])
+  @@index([studentId, createdAt])
+}
+
+model StudentSourceFile {
+  id            String           @id @default(cuid())
+  studentId     String
+  kind          SourceFileKind   @default(other)
+  status        SourceFileStatus @default(uploaded)
+  originalName  String
+  storedName    String
+  storagePath   String
+  mimeType      String
+  sizeBytes     Int
+  extractedText String?
+  errorMessage  String?
+  createdAt     DateTime         @default(now())
+  student       Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
+
+  @@index([studentId, createdAt])
+}

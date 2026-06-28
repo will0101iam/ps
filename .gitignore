@@ -10,6 +10,11 @@ dist/
 # local env
 .env
 .env.*
+!.env.example
+
+# local uploads
+storage/
+apps/web/storage/
 
 # logs
 npm-debug.log*
@@ -18,4 +23,3 @@ pnpm-debug.log*
 
 # macOS
 .DS_Store
-

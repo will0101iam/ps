@@ -34,16 +34,21 @@
 已创建第一版 Web MVP 骨架：
 
 - 路径：`apps/web`
-- 能力：学生档案字段校对页、脑暴素材录入、简历解析占位 API
-- 未接入：数据库、登录、文件上传、OCR、Dify、Claude、支付
+- 能力：总览页、学生档案字段校对页、脑暴素材录入、本地文件上传、PostgreSQL/Prisma 数据层、DeepSeek 文本简历解析接口
+- 未接入：登录、账户权限、PDF/图片 OCR、Dify、文书生成、支付
 
 本地启动：
 
 ```bash
 cd apps/web
 npm install
+cp .env.example .env
+docker compose up -d postgres
+npm run db:migrate
 npm run dev
 ```
+
+真实密钥只写入本地 `.env`，不要提交到 GitHub。`DEEPSEEK_API_KEY` 缺失时，简历解析会降级为本地占位解析。
 
 ## 推荐 MVP 范围
 
