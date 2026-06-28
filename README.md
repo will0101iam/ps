@@ -27,6 +27,7 @@
 6. [合规、支付与运营](docs/06-compliance-payment-operations.md)
 7. [MVP 路线图与验证计划](docs/07-roadmap-and-validation.md)
 8. [风险评估与开放问题](docs/08-risks-and-open-questions.md)
+9. [学生档案字段表](docs/09-student-profile-fields.md)
 
 ## 推荐 MVP 范围
 
@@ -92,4 +93,3 @@ flowchart LR
 - 大型留学机构总部采购
 - 直接面向学生的 C 端用户
 - 只想免费试用、不产生真实文书工作的泛 AI 用户
-
