@@ -29,6 +29,22 @@
 8. [风险评估与开放问题](docs/08-risks-and-open-questions.md)
 9. [学生档案字段表](docs/09-student-profile-fields.md)
 
+## 当前开发状态
+
+已创建第一版 Web MVP 骨架：
+
+- 路径：`apps/web`
+- 能力：学生档案字段校对页、脑暴素材录入、简历解析占位 API
+- 未接入：数据库、登录、文件上传、OCR、Dify、Claude、支付
+
+本地启动：
+
+```bash
+cd apps/web
+npm install
+npm run dev
+```
+
 ## 推荐 MVP 范围
 
 MVP 只做五件事：
