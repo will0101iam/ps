@@ -1,0 +1,421 @@
+# 学生档案字段定义
+# 请直接在下方编辑字段的中文名、说明、类型等
+# 缩进代表层级关系
+
+student_profile:
+  resume:
+    label: 简历
+    sections:
+      basic_info:
+        label: 基础信息
+        type: 单对象
+        fields:
+          - key: chinese_name
+            label: 中文名
+            type: 文本
+            required: true
+          - key: english_name
+            label: 英文名
+            type: 文本
+            required: false
+          - key: email
+            label: 邮箱
+            type: 文本
+            required: false
+          - key: phone
+            label: 手机号
+            type: 文本
+            required: false
+          - key: current_school
+            label: 当前学校
+            type: 文本
+            required: true
+          - key: current_college
+            label: 当前学院/院系
+            type: 文本
+            required: false
+          - key: current_major
+            label: 当前专业
+            type: 文本
+            required: true
+          - key: current_grade
+            label: 当前年级
+            type: 文本
+            required: false
+          - key: expected_graduation_date
+            label: 预计毕业时间
+            type: 文本
+            required: false
+          - key: application_level
+            label: 申请阶段
+            type: 枚举
+            options:
+              - undergraduate
+              - master
+            required: true
+          - key: application_track
+            label: 申请方向
+            type: 枚举
+            options:
+              - us_undergrad
+              - uk_undergrad
+              - us_master
+              - commonwealth_master
+            required: true
+          - key: target_entry_year
+            label: 目标入学年份
+            type: 文本
+            required: false
+
+      education:
+        label: 教育背景
+        type: 可多条
+        fields:
+          - key: school_name
+            label: 学校名称
+            type: 文本
+            required: true
+          - key: degree_level
+            label: 学位/学历阶段
+            type: 文本
+            required: true
+          - key: college
+            label: 学院/院系
+            type: 文本
+            required: false
+          - key: major
+            label: 专业
+            type: 文本
+            required: true
+          - key: minor
+            label: 辅修
+            type: 文本
+            required: false
+            note: 可选
+          - key: start_date
+            label: 入学时间
+            type: 文本
+            required: true
+          - key: end_date
+            label: 毕业时间
+            type: 文本
+            required: true
+          - key: gpa
+            label: GPA
+            type: 文本
+            required: false
+          - key: gpa_scale
+            label: GPA 满分制
+            type: 文本
+            required: false
+            note: 如 4.0、5.0
+          - key: ranking
+            label: 排名/百分比
+            type: 文本
+            required: false
+            note: 可选
+          - key: relevant_courses
+            label: 核心课程/相关课程
+            type: 多行文本
+            required: true
+          - key: extra_detail
+            label: 交换/暑校/荣誉项目等
+            type: 多行文本
+            required: false
+
+      test_scores:
+        label: 标化考试和语言成绩
+        type: 可多条
+        fields:
+          - key: test_type
+            label: 考试类型
+            type: 枚举
+            options:
+              - TOEFL
+              - IELTS
+              - GRE
+              - GMAT
+              - SAT
+              - ACT
+              - AP
+              - A-Level
+              - IB
+              - Duolingo
+              - Other
+            required: false
+          - key: total_score
+            label: 总分/等级
+            type: 文本
+            required: false
+          - key: sub_scores
+            label: 单项成绩
+            type: 多行文本
+            required: false
+          - key: test_date
+            label: 考试日期
+            type: 文本
+            required: false
+          - key: note
+            label: 备注
+            type: 多行文本
+            required: false
+
+      research_experiences:
+        label: 科研经历
+        type: 可多条
+        fields:
+          - key: title
+            label: 项目/课题名称
+            type: 文本
+            required: true
+          - key: organization
+            label: 所属机构/实验室/导师
+            type: 文本
+            required: false
+          - key: role
+            label: 角色
+            type: 文本
+            required: false
+          - key: start_date
+            label: 开始时间
+            type: 文本
+            required: true
+          - key: end_date
+            label: 结束时间
+            type: 文本
+            required: true
+          - key: detail
+            label: 详情
+            type: 多行文本
+            required: true
+            note: |
+              承载内容：研究问题、使用方法/工具/技术、个人贡献、
+              结果/发现、论文/海报/会议/发表情况、与申请专业相关的信息
+
+      project_experiences:
+        label: 项目经历
+        type: 可多条
+        fields:
+          - key: title
+            label: 项目名称
+            type: 文本
+            required: true
+          - key: project_type
+            label: 项目类型
+            type: 枚举
+            options:
+              - 课程项目
+              - 独立项目
+              - 团队项目
+              - 商业项目
+              - 开源项目
+              - 其他
+            required: false
+          - key: role
+            label: 角色
+            type: 文本
+            required: false
+          - key: start_date
+            label: 开始时间
+            type: 文本
+            required: true
+          - key: end_date
+            label: 结束时间
+            type: 文本
+            required: true
+          - key: detail
+            label: 详情
+            type: 多行文本
+            required: true
+            note: |
+              承载内容：项目背景、项目目标、具体任务、使用工具/技术、
+              个人贡献、结果产出、量化成果、遇到的挑战、解决方案
+
+      internship_work_experiences:
+        label: 实习/工作经历
+        type: 可多条
+        fields:
+          - key: company_or_organization
+            label: 公司/机构名称
+            type: 文本
+            required: true
+          - key: department
+            label: 部门
+            type: 文本
+            required: false
+          - key: position
+            label: 岗位名称
+            type: 文本
+            required: true
+          - key: location
+            label: 地点
+            type: 文本
+            required: true
+            note: 可选
+          - key: start_date
+            label: 开始时间
+            type: 文本
+            required: true
+          - key: end_date
+            label: 结束时间
+            type: 文本
+            required: true
+          - key: detail
+            label: 详情
+            type: 多行文本
+            required: true
+            note: |
+              承载内容：工作职责、核心项目、使用工具/方法、
+              个人贡献、量化结果、获得的能力
+
+      activities:
+        label: 活动/社团/志愿服务/社会实践
+        type: 可多条
+        fields:
+          - key: title
+            label: 活动名称
+            type: 文本
+            required: true
+          - key: organization
+            label: 组织/机构名称
+            type: 文本
+            required: true
+          - key: activity_type
+            label: 活动类型
+            type: 枚举
+            options:
+              - 社团
+              - 志愿服务
+              - 社会实践
+              - 校园活动
+              - 公益项目
+              - 领导力活动
+              - 其他
+            required: false
+          - key: role
+            label: 角色
+            type: 文本
+            required: false
+          - key: start_date
+            label: 开始时间
+            type: 文本
+            required: true
+          - key: end_date
+            label: 结束时间
+            type: 文本
+            required: true
+          - key: detail
+            label: 详情
+            type: 多行文本
+            required: true
+            note: |
+              承载内容：活动内容、负责事项、组织规模、影响人数、
+              结果成果、个人成长、体现的品质
+
+      awards:
+        label: 竞赛和奖项
+        type: 可多条
+        fields:
+          - key: title
+            label: 奖项/竞赛名称
+            type: 文本
+            required: true
+          - key: issuer
+            label: 颁发机构/主办方
+            type: 文本
+            required: false
+          - key: level
+            label: 获奖等级
+            type: 文本
+            required: false
+          - key: date
+            label: 获奖时间
+            type: 文本
+            required: true
+          - key: detail
+            label: 详情
+            type: 多行文本
+            required: true
+            note: |
+              承载内容：竞赛规模、获奖比例、奖项含金量、相关领域、说明备注
+
+      publications_and_works:
+        label: 论文、出版和作品
+        type: 可多条
+        fields:
+          - key: title
+            label: 标题
+            type: 文本
+            required: true
+          - key: work_type
+            label: 类型
+            type: 枚举
+            options:
+              - 论文
+              - 出版物
+              - 作品集
+              - 设计作品
+              - 视频
+              - 文章
+              - 代码作品
+              - 其他
+            required: false
+          - key: role
+            label: 作者/个人角色
+            type: 文本
+            required: false
+          - key: platform
+            label: 发布平台/期刊/会议
+            type: 文本
+            required: false
+          - key: status
+            label: 状态
+            type: 枚举
+            options:
+              - 已发表
+              - 已录用
+              - 投稿中
+              - 进行中
+              - 已完成
+            required: false
+          - key: date
+            label: 时间
+            type: 文本
+            required: true
+          - key: detail
+            label: 详情
+            type: 多行文本
+            required: true
+
+      skills_detail:
+        label: 技能
+        type: 单文本字段
+        fields:
+          - key: skills_detail
+            label: 技能详情
+            type: 多行文本
+            required: true
+            note: 例如：Python, R, Stata, SPSS, Tableau, SQL, Excel...
+
+  brainstorm:
+    label: 脑暴素材
+    sections:
+      raw_text:
+        label: 脑暴原文
+        type: 单文本字段
+        fields:
+          - key: raw_text
+            label: 脑暴原文
+            type: 多行文本
+            required: true
+            note: 保留学生脑暴原文、故事素材、专业动机、挑战经历和待追问问题
+
+      source_files:
+        label: 来源文件列表
+        type: 字符串数组
+        fields:
+          - key: source_files
+            label: 来源文件列表
+            type: 字符串数组
+            required: false
+            note: 关联的上传文件名列表
