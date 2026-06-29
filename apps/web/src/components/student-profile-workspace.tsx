@@ -1,6 +1,5 @@
 "use client";
 
-import Link from "next/link";
 import { useEffect, useMemo, useState } from "react";
 import {
   activityFields,
@@ -36,6 +35,7 @@ import {
   type TestScore,
 } from "@/lib/student-profile";
 import type { StudentDetail } from "@/lib/api-types";
+import { SaasShell, ShellButton } from "./saas-shell";
 
 type ParseResponse = {
   profile: ResumeProfile;
@@ -242,6 +242,14 @@ export function StudentProfileWorkspace({ studentId }: { studentId: string }) {
   const [status, setStatus] = useState<SaveStatus>("loading");
   const [inlineMessage, setInlineMessage] = useState("[LOADING]");
   const [uploadKind, setUploadKind] = useState("resume");
+  const [targetDraft, setTargetDraft] = useState({
+    schoolName: "",
+    programName: "",
+    degree: "",
+    major: "",
+    deadline: "",
+    essayRequirements: "",
+  });
 
   const profileJson = useMemo(() => JSON.stringify(profile, null, 2), [profile]);
   const experienceCount =
@@ -355,42 +363,91 @@ export function StudentProfileWorkspace({ studentId }: { studentId: string }) {
     setInlineMessage(`[FILE: ${data.file.status.toUpperCase()}]`);
   }
 
+  async function createTarget() {
+    if (!targetDraft.schoolName.trim() || !targetDraft.programName.trim()) {
+      setInlineMessage("[ERROR: TARGET]");
+      return;
+    }
+
+    setInlineMessage("[TARGET: SAVING]");
+    const response = await fetch(`/api/students/${studentId}/targets`, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify(targetDraft),
+    });
+
+    if (!response.ok) {
+      setInlineMessage("[ERROR: TARGET]");
+      return;
+    }
+
+    const reload = await fetch(`/api/students/${studentId}`);
+    if (reload.ok) {
+      const detail = (await reload.json()) as { student: StudentDetail };
+      setStudent(detail.student);
+    }
+
+    setTargetDraft({
+      schoolName: "",
+      programName: "",
+      degree: "",
+      major: "",
+      deadline: "",
+      essayRequirements: "",
+    });
+    setInlineMessage("[TARGET: SAVED]");
+  }
+
+  const applicationTargets = student?.applicationTargets ?? [];
+  const works = student?.works ?? [];
+
   return (
-    <main className="min-h-screen bg-[var(--black)] text-[var(--text-primary)]">
-      <div className="mx-auto grid w-full max-w-[1440px] gap-8 px-5 py-6 lg:grid-cols-[220px_minmax(0,1fr)_360px] lg:px-8">
-        <aside className="border-r border-[var(--border)] pr-6">
-          <Link
-            href="/"
-            className="font-mono text-xs uppercase text-[var(--text-secondary)] hover:text-[var(--text-display)]"
+    <SaasShell
+      active="students"
+      title={student?.name ?? "学生档案"}
+      status={inlineMessage}
+      actions={
+        <>
+          <ShellButton onClick={saveProfile} disabled={status === "saving"}>
+            保存档案
+          </ShellButton>
+          <ShellButton variant="secondary" onClick={parseResume}>
+            解析简历
+          </ShellButton>
+        </>
+      }
+    >
+      <div className="grid w-full gap-6 p-6 xl:grid-cols-[minmax(0,1fr)_340px]">
+        <div
+          id="profile"
+          className="min-w-0 rounded-2xl border border-[var(--border)] bg-[var(--surface)] px-6"
+        >
+          <nav
+            aria-label="学生详情导航"
+            className="sticky top-0 z-10 -mx-6 mb-2 flex gap-1 border-b border-[var(--border)] bg-[var(--surface)] px-6 py-3 text-sm"
           >
-            [ OVERVIEW ]
-          </Link>
-          <nav className="mt-16 space-y-4 font-mono text-xs uppercase text-[var(--text-disabled)]">
-            <p className="text-[var(--text-display)]">档案</p>
-            <p>文书</p>
-            <p>账户</p>
+            {[
+              { label: "档案", href: "#profile" },
+              { label: "来源材料", href: "#materials" },
+              { label: "申请目标", href: "#targets" },
+              { label: "学生作品", href: "#works" },
+            ].map((item, index) => (
+              <a
+                key={item.label}
+                href={item.href}
+                className={`rounded-lg px-3 py-2 ${
+                  index === 0
+                    ? "bg-[var(--text-display)] text-[var(--black)]"
+                    : "text-[var(--text-secondary)] hover:bg-[var(--surface-raised)]"
+                }`}
+              >
+                {item.label}
+              </a>
+            ))}
           </nav>
-        </aside>
 
-        <div className="min-w-0">
-          <header className="pb-12">
-            <p className="font-mono text-xs uppercase text-[var(--text-secondary)]">
-              {inlineMessage}
-            </p>
-            <h1 className="mt-4 max-w-4xl font-[family-name:var(--font-doto)] text-5xl text-[var(--text-display)] md:text-7xl">
-              {student?.name ?? "学生档案"}
-            </h1>
-            <div className="mt-8 flex flex-wrap gap-3">
-              <Button onClick={saveProfile} disabled={status === "saving"}>
-                保存档案
-              </Button>
-              <Button variant="secondary" onClick={parseResume}>
-                解析简历
-              </Button>
-            </div>
-          </header>
-
-          <Section title="简历原文">
+          <Section title="来源材料">
+            <div id="materials" />
             <div className="mb-8 grid gap-4 md:grid-cols-[180px_minmax(0,1fr)]">
               <label>
                 <span className="font-mono text-[11px] uppercase text-[var(--text-secondary)]">
@@ -587,9 +644,136 @@ export function StudentProfileWorkspace({ studentId }: { studentId: string }) {
               className={`${inputClass} min-h-80 resize-y leading-6`}
             />
           </Section>
+
+          <Section title="申请目标">
+            <div id="targets" />
+            <div className="grid gap-4 rounded-xl border border-[var(--border)] bg-[var(--black)] p-4 md:grid-cols-2">
+              <Field
+                label="学校"
+                value={targetDraft.schoolName}
+                onChange={(schoolName) =>
+                  setTargetDraft((current) => ({ ...current, schoolName }))
+                }
+              />
+              <Field
+                label="项目"
+                value={targetDraft.programName}
+                onChange={(programName) =>
+                  setTargetDraft((current) => ({ ...current, programName }))
+                }
+              />
+              <Field
+                label="学位"
+                value={targetDraft.degree}
+                onChange={(degree) =>
+                  setTargetDraft((current) => ({ ...current, degree }))
+                }
+              />
+              <Field
+                label="专业"
+                value={targetDraft.major}
+                onChange={(major) =>
+                  setTargetDraft((current) => ({ ...current, major }))
+                }
+              />
+              <Field
+                label="截止日期"
+                value={targetDraft.deadline}
+                onChange={(deadline) =>
+                  setTargetDraft((current) => ({ ...current, deadline }))
+                }
+              />
+              <Field
+                label="文书要求"
+                value={targetDraft.essayRequirements}
+                multiline
+                onChange={(essayRequirements) =>
+                  setTargetDraft((current) => ({
+                    ...current,
+                    essayRequirements,
+                  }))
+                }
+              />
+              <div className="md:col-span-2">
+                <ShellButton onClick={createTarget}>新增申请目标</ShellButton>
+              </div>
+            </div>
+
+            <div className="mt-6 grid gap-3">
+              {applicationTargets.length === 0 ? (
+                <p className="font-mono text-xs uppercase text-[var(--text-disabled)]">
+                  [NO TARGETS]
+                </p>
+              ) : (
+                applicationTargets.map((target) => (
+                  <div
+                    key={target.id}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--black)] p-4"
+                  >
+                    <p className="font-medium text-[var(--text-display)]">
+                      {target.schoolName} / {target.programName}
+                    </p>
+                    <p className="mt-2 text-sm text-[var(--text-secondary)]">
+                      {target.degree || "学位未填"} · {target.major || "专业未填"}
+                    </p>
+                    {target.essayRequirements ? (
+                      <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+                        {target.essayRequirements}
+                      </p>
+                    ) : null}
+                  </div>
+                ))
+              )}
+            </div>
+          </Section>
+
+          <Section title="学生作品">
+            <div id="works" />
+            <div className="grid gap-3">
+              {works.length === 0 ? (
+                <p className="font-mono text-xs uppercase text-[var(--text-disabled)]">
+                  [NO WORKS]
+                </p>
+              ) : (
+                works.map((work) => (
+                  <div
+                    key={work.id}
+                    className="rounded-xl border border-[var(--border)] bg-[var(--black)] p-4"
+                  >
+                    <p className="font-medium text-[var(--text-display)]">
+                      {work.title}
+                    </p>
+                    <p className="mt-1 font-mono text-xs uppercase text-[var(--text-secondary)]">
+                      {work.type} · {work.status} · {work.wordCount} words
+                    </p>
+                    <p className="mt-3 line-clamp-3 text-sm leading-6 text-[var(--text-secondary)]">
+                      {work.content || "暂无内容"}
+                    </p>
+                  </div>
+                ))
+              )}
+            </div>
+          </Section>
         </div>
 
-        <aside className="lg:sticky lg:top-6 lg:h-[calc(100vh-3rem)]">
+        <aside className="grid content-start gap-6">
+          <section
+            id="generation"
+            className="rounded-2xl border border-[var(--border)] bg-[var(--surface)] p-5"
+          >
+            <p className="font-mono text-xs uppercase text-[var(--text-secondary)]">
+              文书生成
+            </p>
+            <h2 className="mt-3 text-xl font-semibold text-[var(--text-display)]">
+              文书生成前填写申请目标
+            </h2>
+            <p className="mt-3 text-sm leading-6 text-[var(--text-secondary)]">
+              学校、专业、项目链接、文书要求和截止日期会作为生成上下文，先沉淀在学生详情页里。
+            </p>
+            <div className="mt-5 rounded-xl border border-[var(--border)] bg-[var(--black)] p-4 text-sm text-[var(--text-secondary)]">
+              已有 {applicationTargets.length} 个申请目标，可进入文书生成页创建作品。
+            </div>
+          </section>
           <div className="grid gap-6">
             <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
               <p className="font-mono text-xs uppercase text-[var(--text-secondary)]">
@@ -600,6 +784,17 @@ export function StudentProfileWorkspace({ studentId }: { studentId: string }) {
               </p>
               <p className="mt-2 font-mono text-xs uppercase text-[var(--text-secondary)]">
                 experiences
+              </p>
+            </div>
+            <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
+              <p className="font-mono text-xs uppercase text-[var(--text-secondary)]">
+                works
+              </p>
+              <p className="mt-5 font-mono text-5xl text-[var(--text-display)]">
+                {works.length}
+              </p>
+              <p className="mt-2 font-mono text-xs uppercase text-[var(--text-secondary)]">
+                documents
               </p>
             </div>
             <div className="border border-[var(--border)] bg-[var(--surface)] p-5">
@@ -640,7 +835,6 @@ export function StudentProfileWorkspace({ studentId }: { studentId: string }) {
           </div>
         </aside>
       </div>
-    </main>
+    </SaasShell>
   );
 }
-

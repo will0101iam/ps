@@ -43,7 +43,12 @@ export async function listStudents() {
       },
       sourceFiles: {
         orderBy: { createdAt: "desc" },
-        take: 5,
+      },
+      applicationTargets: {
+        orderBy: { updatedAt: "desc" },
+      },
+      works: {
+        orderBy: { updatedAt: "desc" },
       },
     },
   });
@@ -61,6 +66,17 @@ export async function getStudentWithLatestProfile(studentId: string) {
       },
       sourceFiles: {
         orderBy: { createdAt: "desc" },
+      },
+      applicationTargets: {
+        orderBy: { updatedAt: "desc" },
+      },
+      works: {
+        orderBy: { updatedAt: "desc" },
+        include: {
+          target: {
+            select: { schoolName: true, programName: true },
+          },
+        },
       },
     },
   });
@@ -126,4 +142,105 @@ export async function saveStudentProfileVersion(
   });
 
   return getStudentWithLatestProfile(studentId);
+}
+
+export async function listApplicationTargets(studentId: string) {
+  const db = getDb();
+
+  return db.studentApplicationTarget.findMany({
+    where: { studentId },
+    orderBy: { updatedAt: "desc" },
+  });
+}
+
+export async function createApplicationTarget({
+  studentId,
+  schoolName,
+  programName,
+  degree,
+  major,
+  deadline,
+  essayRequirements,
+  notes,
+}: {
+  studentId: string;
+  schoolName: string;
+  programName: string;
+  degree?: string | null;
+  major?: string | null;
+  deadline?: string | null;
+  essayRequirements?: string | null;
+  notes?: string | null;
+}) {
+  const db = getDb();
+
+  return db.studentApplicationTarget.create({
+    data: {
+      studentId,
+      schoolName,
+      programName,
+      degree: degree || null,
+      major: major || null,
+      deadline: deadline ? new Date(deadline) : null,
+      essayRequirements: essayRequirements || null,
+      notes: notes || null,
+    },
+  });
+}
+
+function countWords(content: string) {
+  const englishWords = content.trim().match(/[A-Za-z0-9']+/g)?.length ?? 0;
+  const chineseChars = content.match(/[\u4e00-\u9fff]/g)?.length ?? 0;
+  return englishWords + chineseChars;
+}
+
+export async function listWorks() {
+  const db = getDb();
+
+  return db.studentWork.findMany({
+    orderBy: { updatedAt: "desc" },
+    include: {
+      student: {
+        select: { name: true },
+      },
+      target: {
+        select: { schoolName: true, programName: true },
+      },
+    },
+  });
+}
+
+export async function createStudentWork({
+  studentId,
+  targetId,
+  type,
+  title,
+  content,
+}: {
+  studentId: string;
+  targetId?: string | null;
+  type: "ps" | "cv" | "recommendation" | "essay" | "free_write";
+  title: string;
+  content: string;
+}) {
+  const db = getDb();
+
+  return db.studentWork.create({
+    data: {
+      studentId,
+      targetId: targetId || null,
+      type,
+      title,
+      content,
+      wordCount: countWords(content),
+    },
+    include: {
+      student: {
+        select: { name: true },
+      },
+      target: {
+        select: { schoolName: true, programName: true },
+      },
+    },
+  });
 }

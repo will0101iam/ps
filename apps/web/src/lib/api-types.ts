@@ -11,6 +11,38 @@ export type StudentListItem = {
   updatedAt: string;
   latestProfile: StudentProfile | null;
   sourceFileCount: number;
+  applicationTargetCount: number;
+  workCount: number;
+};
+
+export type StudentApplicationTarget = {
+  id: string;
+  studentId: string;
+  schoolName: string;
+  programName: string;
+  degree: string | null;
+  major: string | null;
+  deadline: string | null;
+  essayRequirements: string | null;
+  status: string;
+  notes: string | null;
+  createdAt: string;
+  updatedAt: string;
+};
+
+export type StudentWork = {
+  id: string;
+  studentId: string;
+  targetId: string | null;
+  type: string;
+  title: string;
+  content: string;
+  status: string;
+  wordCount: number;
+  createdAt: string;
+  updatedAt: string;
+  studentName?: string;
+  targetName?: string | null;
 };
 
 export type StudentDetail = StudentListItem & {
@@ -25,5 +57,6 @@ export type StudentDetail = StudentListItem & {
     createdAt: string;
     errorMessage: string | null;
   }>;
+  applicationTargets: StudentApplicationTarget[];
+  works: StudentWork[];
 };
-

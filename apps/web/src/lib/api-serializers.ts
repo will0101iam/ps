@@ -20,6 +20,38 @@ type StudentWithRelations = {
     createdAt: Date;
     errorMessage: string | null;
   }>;
+  applicationTargets: Array<ApplicationTargetRecord>;
+  works: Array<StudentWorkRecord>;
+};
+
+type ApplicationTargetRecord = {
+  id: string;
+  studentId: string;
+  schoolName: string;
+  programName: string;
+  degree: string | null;
+  major: string | null;
+  deadline: Date | null;
+  essayRequirements: string | null;
+  status: string;
+  notes: string | null;
+  createdAt: Date;
+  updatedAt: Date;
+};
+
+type StudentWorkRecord = {
+  id: string;
+  studentId: string;
+  targetId: string | null;
+  type: string;
+  title: string;
+  content: string;
+  status: string;
+  wordCount: number;
+  createdAt: Date;
+  updatedAt: Date;
+  student?: { name: string };
+  target?: { schoolName: string; programName: string } | null;
 };
 
 function normalizeProfile(profileJson: unknown): StudentProfile {
@@ -44,6 +76,44 @@ export function serializeStudentListItem(student: StudentWithRelations) {
       ? normalizeProfile(student.profileVersions[0].profileJson)
       : null,
     sourceFileCount: student.sourceFiles.length,
+    applicationTargetCount: student.applicationTargets.length,
+    workCount: student.works.length,
+  };
+}
+
+export function serializeApplicationTarget(target: ApplicationTargetRecord) {
+  return {
+    id: target.id,
+    studentId: target.studentId,
+    schoolName: target.schoolName,
+    programName: target.programName,
+    degree: target.degree,
+    major: target.major,
+    deadline: target.deadline ? target.deadline.toISOString() : null,
+    essayRequirements: target.essayRequirements,
+    status: target.status,
+    notes: target.notes,
+    createdAt: target.createdAt.toISOString(),
+    updatedAt: target.updatedAt.toISOString(),
+  };
+}
+
+export function serializeStudentWork(work: StudentWorkRecord) {
+  return {
+    id: work.id,
+    studentId: work.studentId,
+    targetId: work.targetId,
+    type: work.type,
+    title: work.title,
+    content: work.content,
+    status: work.status,
+    wordCount: work.wordCount,
+    createdAt: work.createdAt.toISOString(),
+    updatedAt: work.updatedAt.toISOString(),
+    studentName: work.student?.name,
+    targetName: work.target
+      ? `${work.target.schoolName} / ${work.target.programName}`
+      : null,
   };
 }
 
@@ -63,6 +133,7 @@ export function serializeStudentDetail(student: StudentWithRelations) {
       createdAt: file.createdAt.toISOString(),
       errorMessage: file.errorMessage,
     })),
+    applicationTargets: student.applicationTargets.map(serializeApplicationTarget),
+    works: student.works.map(serializeStudentWork),
   };
 }
-

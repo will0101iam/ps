@@ -40,6 +40,28 @@ enum ProfileVersionSource {
   imported
 }
 
+enum ApplicationTargetStatus {
+  planning
+  in_progress
+  submitted
+  admitted
+  rejected
+}
+
+enum StudentWorkType {
+  ps
+  cv
+  recommendation
+  essay
+  free_write
+}
+
+enum StudentWorkStatus {
+  draft
+  reviewed
+  final
+}
+
 model Student {
   id                   String                  @id @default(cuid())
   name                 String
@@ -52,6 +74,8 @@ model Student {
   updatedAt            DateTime                @updatedAt
   profileVersions      StudentProfileVersion[]
   sourceFiles          StudentSourceFile[]
+  applicationTargets   StudentApplicationTarget[]
+  works                StudentWork[]
 
   @@index([updatedAt])
 }
@@ -85,4 +109,43 @@ model StudentSourceFile {
   student       Student          @relation(fields: [studentId], references: [id], onDelete: Cascade)
 
   @@index([studentId, createdAt])
+}
+
+model StudentApplicationTarget {
+  id                String                  @id @default(cuid())
+  studentId         String
+  schoolName        String
+  programName       String
+  degree            String?
+  major             String?
+  deadline          DateTime?
+  essayRequirements String?
+  status            ApplicationTargetStatus @default(planning)
+  notes             String?
+  createdAt         DateTime                @default(now())
+  updatedAt         DateTime                @updatedAt
+  student           Student                 @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  works             StudentWork[]
+
+  @@index([studentId, updatedAt])
+  @@index([deadline])
+}
+
+model StudentWork {
+  id          String            @id @default(cuid())
+  studentId   String
+  targetId    String?
+  type        StudentWorkType
+  title       String
+  content     String
+  status      StudentWorkStatus @default(draft)
+  wordCount   Int               @default(0)
+  createdAt   DateTime          @default(now())
+  updatedAt   DateTime          @updatedAt
+  student     Student           @relation(fields: [studentId], references: [id], onDelete: Cascade)
+  target      StudentApplicationTarget? @relation(fields: [targetId], references: [id], onDelete: SetNull)
+
+  @@index([studentId, updatedAt])
+  @@index([targetId])
+  @@index([type, status])
 }
